@@ -81,8 +81,8 @@ function Playground() {
               </div>
               {r.data && (
                 <dl className="grid grid-cols-2 gap-3">
-                  {([["District", r.data.district], ["Rooms", r.data.rooms], ["Area", `${r.data.sqm} m²`], ["Price", `$${r.data.price.toLocaleString()}`]] as const).map(([k, v]) => (
-                    <div key={k} className="rounded-lg bg-obsidian p-3"><dt className="text-xs uppercase text-steel">{k}</dt><dd className="mt-1 font-semibold text-alabaster">{String(v)}</dd></div>
+                  {([["District", r.data.district], ["Rooms", r.data.rooms], ["Area", r.data.sqm == null ? undefined : `${String(r.data.sqm)} m²`], ["Price", typeof r.data.price === "number" ? `$${r.data.price.toLocaleString()}` : r.data.price]] as const).map(([k, v]) => (
+                    <div key={k} className="rounded-lg bg-obsidian p-3"><dt className="text-xs uppercase text-steel">{k}</dt><dd className={`mt-1 font-semibold ${v == null ? "text-red-400" : "text-alabaster"}`}>{v == null ? "missing" : String(v)}</dd></div>
                   ))}
                 </dl>
               )}

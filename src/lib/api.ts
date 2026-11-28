@@ -2,7 +2,8 @@ import { API_URL } from "@/config";
 
 export type ExecuteResult = {
   passed: boolean;
-  data: { district: string; rooms: number; sqm: number; price: number } | null;
+  // A failed (hallucinated) output may have missing or wrongly typed fields.
+  data: { district?: unknown; rooms?: unknown; sqm?: unknown; price?: unknown } | null;
   rawOutput: string | null;
   sha256Hash: string;
   errors: string[];
