@@ -30,5 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Backend base URL lives only in src/config.ts (API_URL); the frontend calls the user's external backend directly with fetch from src/lib/api.ts — no Lovable Cloud, no mock data, per user spec.
+- Backend base URL lives only in src/config.ts (API_BASE); the frontend calls the user's external backend directly with fetch from src/lib/api.ts — no Lovable Cloud, no mock data, per user spec.
 - Brand colors are Tailwind tokens in src/styles.css (obsidian, slate2, mint, steel, alabaster, cyan); app is dark-only.
