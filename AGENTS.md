@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Backend base URL lives only in src/config.ts (API_URL); the frontend calls the user's external backend directly with fetch from src/lib/api.ts — no Lovable Cloud, no mock data, per user spec.
+- Brand colors are Tailwind tokens in src/styles.css (obsidian, slate2, mint, steel, alabaster, cyan); app is dark-only.
