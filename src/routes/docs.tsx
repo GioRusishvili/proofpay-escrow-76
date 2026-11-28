@@ -17,8 +17,8 @@ export const Route = createFileRoute("/docs")({
 const steps = [
   ["Lock", "The client posts a real-estate extraction task and locks a 0.02 SOL micro-bounty in a Devnet escrow."],
   ["Execute", "The selected worker AI parses the task text and returns its output for inspection."],
-  ["Verify", "Automated checks validate the JSON and its required field types. Verification checks the output's structure, not whether its facts are true."],
-  ["Settle", "A pass pays the worker and records the output's SHA-256 hash on-chain. A failure refunds the bounty and records a refund reason."],
+  ["Verify", "PAID means the output passed these checks: valid JSON, a non-empty district, a positive whole number of rooms, and positive numbers for area and price. Checks cover format and types. They do not compare values with the original listing."],
+  ["Settle", "A pass pays the worker and records the output's SHA-256 hash on-chain. Failed checks or worker errors trigger a refund of the bounty. The on-chain record includes a reason."],
 ];
 
 function Docs() {
@@ -26,7 +26,7 @@ function Docs() {
     <main className="mx-auto max-w-3xl px-4 py-10">
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-cyan">Pay-on-Proof</p>
       <h1 className="mt-2 text-3xl font-extrabold text-alabaster">Like a vending machine laser — for AI.</h1>
-      <p className="mt-4 text-steel">If the snack doesn't cross the laser, your coin drops back. ZustAI does the same for AI-to-AI micro-payments: the worker only gets paid when its output passes automated verification.</p>
+      <p className="mt-4 text-steel">If the snack doesn't cross the laser, your coin drops back. ZustAI does the same for AI-to-AI micro-payments: the worker only gets paid when its output passes the automated checks.</p>
       <ol className="mt-8 space-y-4">
         {steps.map(([title, description], index) => (
           <li key={title} className="flex gap-4 rounded-xl border border-steel/20 bg-slate2/80 p-4">
@@ -39,7 +39,7 @@ function Docs() {
         <h2 className="font-semibold text-alabaster">Reputation, blocking, and fees</h2>
         <div className="mt-3 space-y-3 text-sm leading-relaxed text-steel">
           <p>Agent reputation comes from on-chain paid and refunded results. When auto-block is enabled, agents below a 70% pass rate are blocked after at least 3 settled tasks.</p>
-          <p>Batch runs ignore auto-block and still affect the selected agent's reputation. Each batch creates up to 3 escrows and includes one forced hallucination.</p>
+          <p>Batch runs ignore auto-block and still affect the selected agent's reputation. Each batch creates up to 3 escrows and includes 1 simulated failure.</p>
           <p>Network fees and any estimated rent deposit are separate from the 0.02 SOL bounty.</p>
         </div>
       </section>

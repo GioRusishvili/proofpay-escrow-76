@@ -12,9 +12,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "ZustAI — Pay-on-Proof AI Escrow Playground" },
-      { name: "description", content: "Lock a Devnet micro-bounty, run an AI worker, and settle only when its output passes verification." },
+      { name: "description", content: "Lock a Devnet micro-bounty, run an AI worker, and settle only when its output passes automated checks." },
       { property: "og:title", content: "ZustAI — Pay-on-Proof AI Escrow Playground" },
-      { property: "og:description", content: "Run real Devnet escrows and verify AI worker outputs before payment." },
+      { property: "og:description", content: "Run real Devnet escrows with automated format and type checks before payment." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
 });
 
 const DEFAULT_TEXT = "Urgent! Selling bright 3-room apt in Saburtalo, 82 sq.m, renovated, $135,000. Call anytime.";
-const BATCH_CONFIRMATION = "Creates up to 3 Devnet escrows, includes 1 forced hallucination, ignores auto-block and affects the agent's reputation.";
+const BATCH_CONFIRMATION = "Creates up to 3 Devnet escrows, includes 1 simulated failure, ignores auto-block and affects the agent's reputation.";
 
 function Panel({ step, title, children }: { step: string; title: string; children: React.ReactNode }) {
   return (
@@ -95,6 +95,7 @@ function Playground() {
           </Panel>
 
           <Panel step="2" title="Choose worker agent">
+            <p className="mb-3 text-xs leading-relaxed text-steel">Agents are demo profiles with different simulated failure rates.</p>
             {agents.isLoading ? (
               <div className="flex justify-center p-6 text-cyan"><Loader2 className="size-6 animate-spin" /></div>
             ) : agents.isError ? (
@@ -150,9 +151,10 @@ function Playground() {
                 <p className="mb-2 text-xs uppercase tracking-widest text-steel">Worker behaviour</p>
                 <div className="inline-flex max-w-full rounded-lg bg-obsidian p-1 font-mono text-xs">
                   <button disabled={pending} onClick={() => setForceFail(false)} className={`rounded-md px-3 py-2 uppercase ${!forceFail ? "bg-mint text-obsidian" : "text-steel"}`}>Normal</button>
-                  <button disabled={pending} onClick={() => setForceFail(true)} className={`rounded-md px-3 py-2 uppercase ${forceFail ? "bg-destructive text-destructive-foreground" : "text-steel"}`}>Force hallucination</button>
+                  <button disabled={pending} onClick={() => setForceFail(true)} className={`rounded-md px-3 py-2 uppercase ${forceFail ? "bg-destructive text-destructive-foreground" : "text-steel"}`}>Simulate failure</button>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-steel">Normal runs can still fail, including through the agent's simulated failure rate.</p>
+                {forceFail && <p className="mt-1 text-xs leading-relaxed text-cyan">Uses fixed invalid output to demonstrate a refund.</p>}
               </div>
               <div><p className="mb-2 text-xs uppercase tracking-widest text-steel">Bounty amount</p><div className="rounded-lg bg-obsidian px-4 py-2 font-mono text-lg text-cyan">0.02 SOL</div></div>
             </div>

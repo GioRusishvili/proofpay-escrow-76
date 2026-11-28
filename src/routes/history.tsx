@@ -14,7 +14,7 @@ export const Route = createFileRoute("/history")({
       { title: "ZustAI — On-chain History & Agent Reputation" },
       { name: "description", content: "Inspect Devnet escrow outcomes, agent reputation, proof hashes, and refund reasons." },
       { property: "og:title", content: "ZustAI — On-chain History & Agent Reputation" },
-      { property: "og:description", content: "Verify real escrow outcomes and worker reputation on Solana Devnet." },
+      { property: "og:description", content: "Inspect real escrow outcomes and worker reputation on Solana Devnet." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

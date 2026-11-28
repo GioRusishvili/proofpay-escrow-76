@@ -3,21 +3,21 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getProof } from "@/lib/api";
-import { outputHashCandidates, historyStatus } from "@/lib/proof";
+import { historyStatus, sha256 } from "@/lib/proof";
 
 export function ProofDialog({ pda, rawOutput, onClose }: { pda: string; rawOutput?: string | null; onClose: () => void }) {
   const proof = useQuery({ queryKey: ["proof", pda], queryFn: () => getProof(pda), retry: false });
-  const [candidateHashes, setCandidateHashes] = useState<string[]>([]);
+  const [outputHash, setOutputHash] = useState<string | null>(null);
   const [hashing, setHashing] = useState(false);
 
   useEffect(() => {
     let active = true;
-    setCandidateHashes([]);
-    if (proof.data && historyStatus(proof.data.rawStatus, proof.data.status) === "PAID" && rawOutput) {
+    setOutputHash(null);
+    if (proof.data && historyStatus(proof.data.rawStatus, proof.data.status) === "PAID" && rawOutput != null) {
       setHashing(true);
-      void outputHashCandidates(rawOutput)
-        .then((hashes) => { if (active) setCandidateHashes(hashes); })
-        .catch(() => { if (active) setCandidateHashes([]); })
+      void sha256(rawOutput)
+        .then((hash) => { if (active) setOutputHash(hash); })
+        .catch(() => { if (active) setOutputHash(null); })
         .finally(() => { if (active) setHashing(false); });
     }
     return () => { active = false; };
@@ -25,7 +25,7 @@ export function ProofDialog({ pda, rawOutput, onClose }: { pda: string; rawOutpu
 
   const status = proof.data ? historyStatus(proof.data.rawStatus, proof.data.status) : null;
   const recordedHash = proof.data?.proofHash ?? null;
-  const matches = Boolean(recordedHash && candidateHashes.includes(recordedHash));
+  const matches = status === "PAID" && recordedHash != null && outputHash === recordedHash;
 
   return (
     <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -64,14 +64,14 @@ export function ProofDialog({ pda, rawOutput, onClose }: { pda: string; rawOutpu
               {status === "UNKNOWN" && <p className="rounded-xl border border-steel/30 p-4 text-steel">This escrow has an unknown status.</p>}
               {status === "PAID" && (
                 <div className="space-y-3">
-                  {recordedHash && <Hash label="On-chain SHA-256" value={recordedHash} />}
-                  {!rawOutput ? (
+                  <Hash label="On-chain SHA-256" value={recordedHash ?? "Unavailable"} />
+                  {rawOutput == null ? (
                     <p className="rounded-xl border border-steel/30 p-4 text-sm text-steel">Original output unavailable, cannot verify</p>
                   ) : hashing ? (
                     <p className="flex items-center gap-2 text-sm text-steel"><Loader2 className="size-4 animate-spin" /> Hashing the original output…</p>
                   ) : (
                     <>
-                      {candidateHashes.map((hash, index) => <Hash key={hash} label={index === 0 ? "Exact output SHA-256" : "Formatted JSON SHA-256"} value={hash} />)}
+                      <Hash label="Exact output SHA-256" value={outputHash ?? "Unavailable"} />
                       <p className={`rounded-xl border p-4 text-sm font-semibold ${matches ? "border-mint/40 bg-mint/10 text-mint" : "border-destructive/40 bg-destructive/10 text-destructive"}`}>
                         {matches ? "Output matches recorded hash" : "Could not verify this output"}
                       </p>

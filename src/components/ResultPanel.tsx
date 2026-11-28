@@ -23,6 +23,10 @@ export function ResultPanel({ result, onVerify }: { result: ExecuteResult; onVer
 
       {paid ? (
         <div className="mt-5 space-y-5">
+          <div className="rounded-lg border border-steel/20 bg-obsidian p-3 text-xs leading-relaxed text-steel">
+            <p>PAID means the output passed these checks: valid JSON, a non-empty district, a positive whole number of rooms, and positive numbers for area and price.</p>
+            <p className="mt-1">Checks cover format and types. They do not compare values with the original listing.</p>
+          </div>
           {result.data && (
             <dl className="grid grid-cols-2 gap-3">
               {([
