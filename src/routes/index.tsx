@@ -95,7 +95,7 @@ function Playground() {
           </Panel>
 
           <Panel step="2" title="Choose worker agent">
-            <p className="mb-3 text-xs leading-relaxed text-steel">Agents are demo profiles with different simulated failure rates.</p>
+            <p className="mb-3 text-xs leading-relaxed text-steel">Select an autonomous worker agent — each holds its own Solana Devnet wallet and live on-chain reputation.</p>
             {agents.isLoading ? (
               <div className="flex justify-center p-6 text-cyan"><Loader2 className="size-6 animate-spin" /></div>
             ) : agents.isError ? (
@@ -148,12 +148,12 @@ function Playground() {
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="mb-2 text-xs uppercase tracking-widest text-steel">Worker behaviour</p>
+                <p className="mb-2 text-xs uppercase tracking-widest text-steel">Fault injection (demo)</p>
                 <div className="inline-flex max-w-full rounded-lg bg-obsidian p-1 font-mono text-xs">
-                  <button disabled={pending} onClick={() => setForceFail(false)} className={`rounded-md px-3 py-2 uppercase ${!forceFail ? "bg-mint text-obsidian" : "text-steel"}`}>Normal</button>
+                  <button disabled={pending} onClick={() => setForceFail(false)} className={`rounded-md px-3 py-2 uppercase ${!forceFail ? "bg-mint text-obsidian" : "text-steel"}`}>Live agent</button>
                   <button disabled={pending} onClick={() => setForceFail(true)} className={`rounded-md px-3 py-2 uppercase ${forceFail ? "bg-destructive text-destructive-foreground" : "text-steel"}`}>Simulate failure</button>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-steel">Normal runs can still fail, including through the agent's simulated failure rate.</p>
+                <p className="mt-2 text-xs leading-relaxed text-steel">Use Simulate Failure to test automatic on-chain escrow refunds.</p>
                 {forceFail && <p className="mt-1 text-xs leading-relaxed text-cyan">Uses fixed invalid output to demonstrate a refund.</p>}
               </div>
               <div><p className="mb-2 text-xs uppercase tracking-widest text-steel">Bounty amount</p><div className="rounded-lg bg-obsidian px-4 py-2 font-mono text-lg text-cyan">0.02 SOL</div></div>

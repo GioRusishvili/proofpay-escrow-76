@@ -3,8 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Check, Copy, ExternalLink, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { ProofDialog } from "@/components/ProofDialog";
-import { agentBadge } from "@/lib/agents";
-import { getOnchainHistory, type HistoryRow } from "@/lib/api";
+import { agentBadge, historyAgentName } from "@/lib/agents";
+import { getOnchainHistory, type Agent, type HistoryRow } from "@/lib/api";
 import { historyStatus, settledPassRate } from "@/lib/proof";
 import { agentsQuery, historyQuery } from "@/lib/queries";
 
@@ -92,7 +92,7 @@ function HistoryPage() {
         ) : !history.isError && (
           <table className="w-full min-w-[1050px] text-left text-sm">
             <thead className="font-mono text-xs uppercase tracking-widest text-steel"><tr>{["Time", "Agent", "Status", "Amount", "Proof / Reason", "Explorer", "Verify"].map((heading) => <th key={heading} className="px-4 py-3">{heading}</th>)}</tr></thead>
-            <tbody>{rows.map((row) => <HistoryTableRow key={row.escrowPda} row={row} onVerify={() => setProof({ pda: row.escrowPda, rawOutput: row.rawOutput })} />)}</tbody>
+            <tbody>{rows.map((row) => <HistoryTableRow key={row.escrowPda} row={row} agents={agents.data ?? []} onVerify={() => setProof({ pda: row.escrowPda, rawOutput: row.rawOutput })} />)}</tbody>
           </table>
         )}
       </div>
@@ -101,13 +101,13 @@ function HistoryPage() {
   );
 }
 
-function HistoryTableRow({ row, onVerify }: { row: HistoryRow; onVerify: () => void }) {
+function HistoryTableRow({ row, agents, onVerify }: { row: HistoryRow; agents: Agent[]; onVerify: () => void }) {
   const [copied, setCopied] = useState(false);
   const status = historyStatus(row.rawStatus, row.status);
   return (
     <tr className="border-t border-steel/10 align-top">
       <td className="whitespace-nowrap px-4 py-3 text-alabaster/90">{row.createdAt ? new Date(row.createdAt).toLocaleString() : "-"}</td>
-      <td className="px-4 py-3 text-alabaster">{row.agent?.name ?? "Unknown worker"}</td>
+      <td className="px-4 py-3 text-alabaster">{historyAgentName(row, agents)}</td>
       <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status === "PAID" ? "bg-mint/15 text-mint" : status === "REFUNDED" ? "bg-destructive/15 text-destructive" : "bg-steel/15 text-steel"}`}>{status}</span></td>
       <td className="whitespace-nowrap px-4 py-3 font-mono text-alabaster">{row.amountSol} SOL</td>
       <td className="max-w-xs px-4 py-3">

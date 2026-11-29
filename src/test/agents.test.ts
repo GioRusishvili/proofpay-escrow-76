@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agentBadge, canRunAgent, firstRunnableAgent } from "@/lib/agents";
+import { agentBadge, agentNameForWorker, canRunAgent, firstRunnableAgent, historyAgentName } from "@/lib/agents";
 import type { Agent } from "@/lib/api";
 
 const agent = (overrides: Partial<Agent> = {}): Agent => ({
@@ -38,5 +38,21 @@ describe("agent rules", () => {
   it("selects the first configured, unblocked agent", () => {
     const expected = agent({ id: "eligible" });
     expect(firstRunnableAgent([agent({ id: "off", configured: false }), agent({ id: "blocked", blocked: true }), expected])?.id).toBe("eligible");
+  });
+
+  it("names a history row after the agent whose worker pubkey matches", () => {
+    const agents = [
+      agent({ id: "strict", name: "StrictParser Pro", worker: "Au9z6bjBcyD4fXTGRHeUzsENdFNbugioAmPwr84BiMEH" }),
+      agent({ id: "fast", name: "FastDraft Bot", worker: "5sxctNesswBHUjXcxfuLaS4SNpbQZayGvVVWdGpgoi43" }),
+      agent({ id: "budget", name: "BudgetExtract", worker: "6CirtfmMQ2o1hssFxEYaCqpKs4CGmA15WVBMQdCvnpsk" }),
+    ];
+    expect(historyAgentName({ worker: agents[1]!.worker, agent: "StrictParser Pro" }, agents)).toBe("FastDraft Bot");
+    expect(agentNameForWorker(agents, "6CirtfmMQ2o1hssFxEYaCqpKs4CGmA15WVBMQdCvnpsk")).toBe("BudgetExtract");
+  });
+
+  it("falls back to the backend label, then Unknown worker, when no pubkey matches", () => {
+    const agents = [agent({ name: "StrictParser Pro", worker: "Au9z6bjBcyD4fXTGRHeUzsENdFNbugioAmPwr84BiMEH" })];
+    expect(historyAgentName({ worker: "unlisted-pubkey", agent: "FastDraft Bot" }, agents)).toBe("FastDraft Bot");
+    expect(historyAgentName({ worker: "unlisted-pubkey", agent: null }, agents)).toBe("Unknown worker");
   });
 });

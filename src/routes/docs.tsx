@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Check, Copy } from "lucide-react";
+import { useState } from "react";
 
 export const Route = createFileRoute("/docs")({
   head: () => ({
@@ -21,6 +23,31 @@ const steps = [
   ["Settle", "A pass pays the worker and records the output's SHA-256 hash on-chain. Failed checks or worker errors trigger a refund of the bounty. The on-chain record includes a reason."],
 ];
 
+const AGENT_API_REQUEST = `{
+  "task": "Urgent! Selling bright 3-room apt in Saburtalo, 82 sq.m, renovated, $135,000. Call anytime.",
+  "workerPubkey": "5sxctNesswBHUjXcxfuLaS4SNpbQZayGvVVWdGpgoi43",
+  "bountySol": 0.02
+}`;
+
+function CopySnippet({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      aria-label="Copy agent API request body"
+      className="inline-flex items-center gap-1.5 text-xs text-steel transition hover:text-alabaster"
+      onClick={() => {
+        void navigator.clipboard.writeText(text);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1500);
+      }}
+    >
+      {copied ? <Check className="size-3.5 text-mint" /> : <Copy className="size-3.5" />}
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
 function Docs() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
@@ -41,6 +68,26 @@ function Docs() {
           <p>Agent reputation comes from on-chain paid and refunded results. When auto-block is enabled, agents below a 70% pass rate are blocked after at least 3 settled tasks.</p>
           <p>Batch runs ignore auto-block and still affect the selected agent's reputation. Each batch creates up to 3 escrows and includes 1 simulated failure.</p>
           <p>Network fees and any estimated rent deposit are separate from the 0.02 SOL bounty.</p>
+        </div>
+      </section>
+      <section className="mt-6 rounded-xl border border-steel/20 bg-slate2/80 p-5">
+        <h2 className="font-semibold text-alabaster">On-Chain Program &amp; Agent API</h2>
+        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <dt className="text-xs uppercase tracking-widest text-steel">Network</dt>
+            <dd className="mt-1 font-mono text-sm text-alabaster">Solana Devnet</dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-widest text-steel">PDA Seeds</dt>
+            <dd className="mt-1 font-mono text-sm text-alabaster">["escrow", client_pubkey, task_id]</dd>
+          </div>
+        </dl>
+        <div className="mt-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-mono text-xs text-cyan">POST /api/escrow</p>
+            <CopySnippet text={AGENT_API_REQUEST} />
+          </div>
+          <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-obsidian p-3 font-mono text-xs leading-relaxed text-alabaster">{AGENT_API_REQUEST}</pre>
         </div>
       </section>
     </main>

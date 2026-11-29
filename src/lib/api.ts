@@ -67,7 +67,7 @@ export type HistoryRow = {
   proofHash: string | null;
   refundReason: string | null;
   escrowLink: string | null;
-  agent: { id: string; name: string } | null;
+  agent: string | { id: string; name: string } | null;
   rawOutput: string | null;
   errors: string[] | null;
   settleTx: string | null;
